@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SI-UMKM BI Siantar</title>
+<meta name="description" content="Sistem UMKM Bank Indonesia Siantar — canvas prototipe">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+<script src="https://cdn.tailwindcss.com/3.4.1"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy:   '#1B365D',
+          ocean:  '#005A9C',
+          sky:    '#60C1E5',
+          ice:    '#A0E0EF',
+          canvas: '#EEF4F8',
+          line:   '#DDE8EF',
+          leaf:   '#3FA66B',
+        },
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+      },
+    },
+  };
+</script>
+<style type="text/tailwindcss">
+  @layer base {
+    html { -webkit-font-smoothing: antialiased; }
+    body { @apply bg-canvas text-slate-700 font-sans; }
+    ::selection { background: #A0E0EF; color: #1B365D; }
+  }
+  @layer components {
+    .btn { @apply inline-flex items-center gap-2 rounded-lg px-4 h-10 text-sm font-semibold transition whitespace-nowrap disabled:opacity-50 disabled:pointer-events-none; }
+    .btn svg { @apply w-4 h-4; }
+    .btn-sm { @apply h-8 px-3 text-[12px] rounded-md; }
+    .btn-primary { @apply bg-ocean text-white hover:bg-navy; }
+    .btn-ghost { @apply bg-white text-navy border border-line hover:border-sky; }
+    .btn-success { @apply bg-leaf text-white hover:brightness-95; }
+    .btn-danger { @apply bg-[#E0524B] text-white hover:brightness-95; }
+    .btn-warn { @apply bg-[#E3A008] text-white hover:brightness-95; }
+
+    .input { @apply w-full h-10 rounded-lg border border-line bg-white px-3 text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:border-ocean focus:ring-2 focus:ring-sky/30 disabled:bg-slate-50 disabled:text-slate-500; }
+    textarea.input { @apply h-auto py-2.5 leading-relaxed; }
+    .lbl { @apply block text-[11px] font-bold uppercase tracking-wider text-slate-500; }
+
+    .card { @apply bg-white rounded-2xl border border-line shadow-[0_1px_2px_rgba(27,54,93,.05)]; }
+    .card-title { @apply text-[13px] font-extrabold uppercase tracking-wider text-navy; }
+    .page-title { @apply text-xl font-extrabold uppercase tracking-wide text-navy; }
+
+    .rbtn { @apply grid place-items-center w-9 h-9 rounded-full text-white shadow-sm transition hover:brightness-110 shrink-0; }
+    .rbtn svg { @apply w-[18px] h-[18px]; }
+
+    .seg { @apply inline-flex items-center gap-0.5 p-1 rounded-full bg-[#D6ECF5] max-w-full overflow-x-auto; }
+    .seg button { @apply px-3.5 h-8 rounded-full text-[12px] font-semibold text-ocean whitespace-nowrap transition hover:text-navy; }
+    .seg button.on { @apply bg-white text-navy shadow-sm; }
+    .seg .count { @apply ml-1 inline-grid place-items-center min-w-[18px] h-[18px] px-1 rounded-full bg-ocean/10 text-[10px]; }
+    .seg button.on .count { @apply bg-ocean text-white; }
+
+    .search { @apply flex items-center gap-2 h-10 px-3 rounded-lg bg-white border border-line w-full sm:w-64 focus-within:border-ocean focus-within:ring-2 focus-within:ring-sky/30; }
+    .search input { @apply flex-1 min-w-0 bg-transparent text-sm text-navy placeholder:text-slate-400 outline-none; }
+    .search svg { @apply w-4 h-4 text-slate-400 shrink-0; }
+
+    .tbl { @apply w-full text-[13px]; }
+    .tbl thead th { @apply bg-ocean text-white text-[11px] font-bold uppercase tracking-wider text-left px-4 py-3 whitespace-nowrap; }
+    .tbl tbody td { @apply px-4 py-3 border-t border-line align-middle text-slate-600; }
+    .tbl tbody tr:hover td { @apply bg-[#F5FAFD]; }
+
+    .tag { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11px] font-semibold text-white whitespace-nowrap leading-4; }
+    .chip { @apply inline-flex items-center rounded-full px-2.5 py-[3px] text-[11px] font-semibold bg-[#E6F4FA] text-ocean whitespace-nowrap; }
+    .act { @apply grid place-items-center w-7 h-7 rounded-md text-white transition hover:brightness-110; }
+    .act svg { @apply w-3.5 h-3.5; }
+    .wlink { @apply text-ocean underline decoration-ice underline-offset-2 hover:decoration-ocean; }
+
+    .nav-item { @apply flex items-center gap-3 rounded-lg px-3 h-9 text-[13px] text-white/75 transition hover:bg-white/10 hover:text-white; }
+    .nav-item svg { @apply w-[17px] h-[17px] shrink-0; }
+    .nav-item.on { @apply bg-white text-navy font-semibold shadow-sm hover:bg-white hover:text-navy; }
+
+    .pnav { @apply inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-[13px] font-semibold text-white/75 hover:text-white whitespace-nowrap; }
+    .pnav svg { @apply w-4 h-4; }
+    .pnav.on { @apply bg-white text-navy hover:text-navy; }
+
+    .pg { @apply grid place-items-center min-w-[28px] h-7 px-1.5 rounded-md text-[12px] font-semibold text-ocean hover:bg-[#E6F4FA]; }
+    .pg.on { @apply bg-ocean text-white hover:bg-ocean; }
+    .pg svg { @apply w-3.5 h-3.5; }
+
+    .kpi-label { @apply text-[11px] font-bold uppercase tracking-wider text-slate-500; }
+    .kpi-value { @apply mt-1.5 text-[26px] leading-none font-extrabold text-navy tabular-nums; }
+
+    .dl dt { @apply text-[11px] font-bold uppercase tracking-wider text-slate-400; }
+    .dl dd { @apply mt-0.5 text-[13px] text-navy font-medium break-words; }
+  }
+  /* leaflet & misc */
+  .pin { display:grid; place-items:center; border-radius:9999px; background:#005A9C; color:#fff; font-weight:800; font-size:12px; border:3px solid #fff; box-shadow:0 2px 6px rgba(27,54,93,.35); font-family:'Plus Jakarta Sans',sans-serif; }
+  .pin.dim { background:#A0E0EF; color:#1B365D; }
+  .leaflet-popup-content-wrapper { border-radius:12px; }
+  .leaflet-popup-content { margin:12px 14px; font-family:'Plus Jakarta Sans',sans-serif; }
+  .leaflet-container { font-family:'Plus Jakarta Sans',sans-serif; }
+  .scroll-thin::-webkit-scrollbar { width:6px; height:6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background:#C9DCE7; border-radius:9999px; }
+  .seg::-webkit-scrollbar { display:none; }
+  [data-step][hidden] { display:none; }
+  @keyframes rise { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none; } }
+  .rise { animation: rise .18s ease-out; }
+  @keyframes slidein { from { transform:translateX(24px); opacity:0; } to { transform:none; opacity:1; } }
+  .slidein { animation: slidein .2s ease-out; }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="drawer-root"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="fixed bottom-4 right-4 z-[70] space-y-2"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/core.js"></script>
+  <script src="assets/public.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>
